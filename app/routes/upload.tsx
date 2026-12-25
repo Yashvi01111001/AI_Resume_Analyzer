@@ -5,6 +5,8 @@ import {usePuterStore} from "~/lib/puter";
 import {useNavigate} from "react-router";
 import {convertPdfToImage} from "~/lib/pdf2img";
 import {generateUUID} from "~/lib/utils";
+import {extractPdfText} from "~/lib/pdfText";
+import {analyseEvidence} from "~/lib/evidence";
 import {AIResponseFormat, prepareInstructions} from "../../constants";
 
 const Upload = () => {
@@ -36,6 +38,10 @@ const Upload = () => {
        const uploadedImage = await fs.upload([imageFile.file]);
        if(!uploadedImage) return setStatusText("Error: Failed to upload image.");
 
+       setStatusText("Checking evidence against the job description...");
+       const resumeText = await extractPdfText(file);
+       const evidence = resumeText ? analyseEvidence(resumeText, jobDescription) : null;
+
        setStatusText("Preparing data...");
 
        const uuid = generateUUID();
@@ -44,6 +50,7 @@ const Upload = () => {
            resumePath: uploadedFile.path,
            imagePath: uploadedImage.path,
            companyName, jobTitle, jobDescription,
+           evidence,
            feedback: ''
        }
 

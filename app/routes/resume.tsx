@@ -5,6 +5,9 @@ import {resumes} from "../../constants";
 import Summary from "~/components/Summary";
 import ATS from "~/components/ATS";
 import Details from "~/components/Details";
+import Evidence from "~/components/Evidence";
+import {analyseEvidence, type EvidenceResult} from "~/lib/evidence";
+import {extractPdfText} from "~/lib/pdfText";
 
 export const meta = () => ([
     { title: 'MatchMuse | Review' },
@@ -17,6 +20,7 @@ const Resume = () => {
     const[imageUrl, setImageUrl] = useState('');
     const[resumeUrl, setResumeUrl] = useState('');
     const[feedback, setFeedback] = useState<Feedback | null>(null);
+    const[evidence, setEvidence] = useState<EvidenceResult | null>(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -46,6 +50,16 @@ const Resume = () => {
             setImageUrl(imageUrl);
 
             setFeedback(data.feedback);
+
+            // Evidence breakdown: stored at upload for new resumes;
+            // computed here from the PDF for older ones, so the score
+            // is never shown without proof.
+            if (data.evidence) {
+                setEvidence(data.evidence);
+            } else if (data.jobDescription) {
+                const resumeText = await extractPdfText(pdfBlob);
+                if (resumeText) setEvidence(analyseEvidence(resumeText, data.jobDescription));
+            }
 
             console.log({resumeUrl, imageUrl, feedback: data.feedback});
         }
@@ -79,6 +93,7 @@ const Resume = () => {
                     {feedback ? (
                         <div className="flex flex-col gap-8 animate-in fade-in duration-1000">
                             <Summary feedback={feedback}/>
+                            {evidence && <Evidence evidence={evidence} />}
                             <ATS score={feedback.ATS.score || 0} suggestions={feedback.ATS.tips || []} />
                             <Details feedback={feedback} />
                         </div>

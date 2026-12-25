@@ -1,0 +1,7 @@
+Sample Candidate - Data Analyst
+Results-driven, detail-oriented team player with excellent communication skills.
+- Built SQL queries to analyse weekly sales for 12 stores
+- Created Excel reports for managers
+- Presented dashboards to stakeholders every month
+- Responsible for various data tasks
+- Automated a Python script that cut reporting time by 40%

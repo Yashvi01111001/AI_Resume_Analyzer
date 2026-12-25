@@ -1,0 +1,3 @@
+Data Analyst
+We need an analyst who can turn sales data into decisions for store managers.
+Requirements: SQL, Python, Excel, Power BI, statistical analysis, A/B testing, stakeholder communication.
